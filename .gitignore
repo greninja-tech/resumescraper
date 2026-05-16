@@ -1,0 +1,64 @@
+# Virtual environments
+venv/
+env/
+ENV/
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment variables / secrets
+.env
+.env.*
+
+# IDE files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Build files
+build/
+dist/
+*.egg-info/
+
+# Test cache
+.pytest_cache/
+.coverage
+
+# Temporary files
+tmp/
+temp/
+
+# Generated scraper output (optional)
+downloads/
+resumes/
+scraped_resumes/
+output/
+results/
+exports/
+
+# Excel outputs (remove if manager wants them in Git)
+*.xlsx
+
+# Database files
+*.db
+*.sqlite3
+
+# Progress tracking
+progress.json
+
+# Large model/cache files
+.cache/
+models/

@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ResumeVault — Commission Sales India</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:#0a0c10; --surface:#111318; --surface2:#181c24;
+      --border:#1e2330; --border2:#252c3d;
+      --accent:#e8ff47; --accent2:#4fffb0; --accent3:#ff6b6b;
+      --t1color:#ff9f43; --t2color:#54a0ff;
+      --text:#e8eaf0; --text2:#8892a4; --text3:#4a5568;
+      --font-head:'Syne',sans-serif; --font-body:'DM Sans',sans-serif;
+      --font-mono:'DM Mono',monospace;
+      --radius:12px; --radius-lg:20px;
+      --transition:all 0.22s cubic-bezier(0.4,0,0.2,1);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:14px;line-height:1.6;min-height:100vh;overflow-x:hidden;}
+    body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(232,255,71,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(232,255,71,.03) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0;}
+    a{color:inherit;text-decoration:none;}
+    button{cursor:pointer;border:none;background:none;font:inherit;}
+    .app{position:relative;z-index:1;display:flex;height:100vh;}
+
+    /* ── SIDEBAR ── */
+    .sidebar{width:260px;min-width:260px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+    .sidebar-logo{padding:24px 20px 16px;border-bottom:1px solid var(--border);}
+    .logo-mark{font-family:var(--font-head);font-size:20px;font-weight:800;color:var(--accent);letter-spacing:-.5px;}
+    .logo-sub{font-family:var(--font-mono);font-size:9px;color:var(--text3);margin-top:3px;letter-spacing:1.5px;text-transform:uppercase;}
+
+    /* Progress bar in sidebar */
+    .progress-wrap{padding:12px 20px;border-bottom:1px solid var(--border);}
+    .progress-label{font-family:var(--font-mono);font-size:9px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;display:flex;justify-content:space-between;margin-bottom:6px;}
+    .progress-bar{height:4px;background:var(--border2);border-radius:2px;overflow:hidden;}
+    .progress-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .5s ease;}
+
+    .sidebar-nav{flex:1;overflow-y:auto;padding:8px 0;}
+    .sidebar-nav::-webkit-scrollbar{width:4px;}
+    .sidebar-nav::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+    .nav-label{font-family:var(--font-mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);padding:10px 20px 4px;display:flex;align-items:center;gap:6px;}
+    .tier-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+    .t1-dot{background:var(--t1color);}
+    .t2-dot{background:var(--t2color);}
+
+    .city-btn{width:100%;display:flex;align-items:center;justify-content:space-between;padding:8px 20px;color:var(--text2);transition:var(--transition);position:relative;}
+    .city-btn::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%) scaleY(0);width:3px;height:60%;border-radius:0 2px 2px 0;transition:var(--transition);}
+    .city-btn.t1::before{background:var(--t1color);}
+    .city-btn.t2::before{background:var(--t2color);}
+    .city-btn:hover{color:var(--text);background:var(--surface2);}
+    .city-btn:hover::before{transform:translateY(-50%) scaleY(1);}
+    .city-btn.active{background:rgba(232,255,71,.06);}
+    .city-btn.active.t1{color:var(--t1color);}
+    .city-btn.active.t2{color:var(--t2color);}
+    .city-btn.active::before{transform:translateY(-50%) scaleY(1);}
+    .city-btn.pending{opacity:.4;}
+    .city-info{display:flex;align-items:center;gap:6px;font-size:13px;}
+    .city-badge{font-family:var(--font-mono);font-size:10px;background:var(--surface2);padding:1px 6px;border-radius:10px;color:var(--text3);min-width:24px;text-align:center;}
+    .city-btn.active .city-badge{background:rgba(232,255,71,.12);color:var(--accent);}
+    .pending-tag{font-family:var(--font-mono);font-size:8px;color:var(--text3);letter-spacing:.5px;}
+
+    .sidebar-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px;}
+    .btn-primary{width:100%;display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--accent);color:#0a0c10;font-weight:700;font-size:12px;font-family:var(--font-head);border-radius:var(--radius);transition:var(--transition);justify-content:center;}
+    .btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(232,255,71,.3);}
+    .btn-secondary{width:100%;display:flex;align-items:center;gap:8px;padding:8px 14px;background:transparent;border:1px solid var(--border2);color:var(--text2);font-size:11px;border-radius:var(--radius);transition:var(--transition);justify-content:center;}
+    .btn-secondary:hover{border-color:var(--accent2);color:var(--accent2);}
+
+    /* ── MAIN ── */
+    .main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+    .topbar{padding:16px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface);}
+    .topbar-title{font-family:var(--font-head);font-size:18px;font-weight:700;flex:1;min-width:140px;}
+    .topbar-title span{color:var(--accent);}
+    .tier-badge{font-family:var(--font-mono);font-size:10px;padding:3px 10px;border-radius:20px;font-weight:500;}
+    .tier-badge.t1{background:rgba(255,159,67,.12);color:var(--t1color);border:1px solid rgba(255,159,67,.3);}
+    .tier-badge.t2{background:rgba(84,160,255,.12);color:var(--t2color);border:1px solid rgba(84,160,255,.3);}
+
+    .search-box{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);padding:0 12px;transition:var(--transition);}
+    .search-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(232,255,71,.1);}
+    .search-box svg{color:var(--text3);flex-shrink:0;}
+    .search-box input{background:none;border:none;outline:none;color:var(--text);padding:8px 0;width:180px;font-size:13px;}
+    .search-box input::placeholder{color:var(--text3);}
+    .filter-select{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);padding:8px 12px;color:var(--text2);outline:none;font-size:12px;transition:var(--transition);}
+    .filter-select:focus{border-color:var(--accent);color:var(--text);}
+    .btn-download-city{display:flex;align-items:center;gap:6px;padding:8px 14px;background:transparent;border:1px solid var(--accent);color:var(--accent);border-radius:var(--radius);font-size:12px;font-weight:600;font-family:var(--font-head);transition:var(--transition);}
+    .btn-download-city:hover{background:var(--accent);color:#0a0c10;}
+
+    /* ── STATS ── */
+    .stats-strip{display:flex;gap:1px;background:var(--border);border-bottom:1px solid var(--border);}
+    .stat-card{flex:1;padding:12px 20px;background:var(--surface2);text-align:center;}
+    .stat-value{font-family:var(--font-head);font-size:22px;font-weight:800;color:var(--accent);line-height:1;}
+    .stat-label{font-family:var(--font-mono);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-top:3px;}
+
+    /* ── CONTENT ── */
+    .content-area{flex:1;overflow:auto;position:relative;}
+    .content-area::-webkit-scrollbar{width:6px;height:6px;}
+    .content-area::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+
+    /* Overview grid */
+    .overview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;padding:24px 28px;}
+    .tier-section-title{grid-column:1/-1;font-family:var(--font-head);font-size:13px;font-weight:700;color:var(--text3);padding:4px 0 0;display:flex;align-items:center;gap:8px;}
+    .tier-section-title::after{content:'';flex:1;height:1px;background:var(--border);}
+    .city-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;cursor:pointer;transition:var(--transition);position:relative;overflow:hidden;}
+    .city-card.pending-card{opacity:.5;cursor:not-allowed;}
+    .city-card:not(.pending-card):hover{transform:translateY(-2px);box-shadow:0 4px 24px rgba(0,0,0,.4);}
+    .city-card.t1-card:not(.pending-card):hover{border-color:var(--t1color);}
+    .city-card.t2-card:not(.pending-card):hover{border-color:var(--t2color);}
+    .card-tier{font-family:var(--font-mono);font-size:9px;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+    .t1-card .card-tier{color:var(--t1color);}
+    .t2-card .card-tier{color:var(--t2color);}
+    .card-city{font-family:var(--font-head);font-size:16px;font-weight:700;}
+    .card-count{font-family:var(--font-mono);font-size:26px;color:var(--accent);margin:6px 0 2px;}
+    .card-pending-label{font-family:var(--font-mono);font-size:10px;color:var(--text3);margin:6px 0 2px;}
+    .card-label{font-size:10px;color:var(--text3);}
+    .card-meta{font-family:var(--font-mono);font-size:9px;color:var(--text3);margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;}
+
+    /* Table */
+    table{width:100%;border-collapse:collapse;font-size:12.5px;}
+    thead{position:sticky;top:0;z-index:10;}
+    thead th{background:var(--surface);padding:11px 14px;text-align:left;font-family:var(--font-mono);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);border-bottom:1px solid var(--border);white-space:nowrap;}
+    thead th:first-child{padding-left:24px;}
+    tbody tr{border-bottom:1px solid var(--border);transition:background .1s;}
+    tbody tr:hover{background:rgba(232,255,71,.03);}
+    tbody tr:nth-child(even){background:rgba(255,255,255,.01);}
+    tbody td{padding:11px 14px;vertical-align:top;color:var(--text2);max-width:180px;}
+    tbody td:first-child{padding-left:24px;}
+    .name-cell{color:var(--text);font-weight:500;white-space:nowrap;}
+    .email-cell{color:var(--accent2);font-family:var(--font-mono);font-size:11px;}
+    .phone-cell{font-family:var(--font-mono);font-size:11px;white-space:nowrap;}
+    .skill-tag{display:inline-block;background:rgba(79,255,176,.08);color:var(--accent2);border:1px solid rgba(79,255,176,.2);border-radius:4px;padding:1px 6px;font-size:10px;margin:1px 2px 1px 0;font-family:var(--font-mono);}
+    .industry-tag{display:inline-block;background:rgba(232,255,71,.06);color:var(--accent);border:1px solid rgba(232,255,71,.15);border-radius:4px;padding:2px 8px;font-size:10.5px;}
+    .exp-badge{display:inline-flex;align-items:center;background:rgba(255,107,107,.08);color:var(--accent3);border:1px solid rgba(255,107,107,.2);border-radius:4px;padding:2px 7px;font-family:var(--font-mono);font-size:11px;}
+    .conf-badge{font-family:var(--font-mono);font-size:9px;padding:2px 7px;border-radius:4px;letter-spacing:.5px;}
+    .conf-HIGH{background:rgba(79,255,176,.1);color:var(--accent2);border:1px solid rgba(79,255,176,.2);}
+    .conf-MEDIUM{background:rgba(232,255,71,.08);color:var(--accent);border:1px solid rgba(232,255,71,.2);}
+    .conf-LOW{background:rgba(255,107,107,.08);color:var(--accent3);border:1px solid rgba(255,107,107,.2);}
+    .linkedin-link{display:inline-flex;align-items:center;gap:4px;color:#0a66c2;background:rgba(10,102,194,.1);border:1px solid rgba(10,102,194,.2);padding:2px 8px;border-radius:4px;font-size:11px;}
+    .source-chip{font-family:var(--font-mono);font-size:10px;background:var(--surface2);color:var(--text3);padding:2px 7px;border-radius:4px;border:1px solid var(--border2);}
+
+    /* No data state */
+    .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 24px;gap:14px;text-align:center;}
+    .empty-icon{font-size:48px;opacity:.3;}
+    .empty-title{font-family:var(--font-head);font-size:18px;font-weight:700;color:var(--text2);}
+    .empty-sub{color:var(--text3);font-size:13px;max-width:360px;line-height:1.8;}
+    .empty-cmd{font-family:var(--font-mono);font-size:12px;background:var(--surface2);border:1px solid var(--border2);color:var(--accent2);padding:10px 20px;border-radius:var(--radius);margin-top:8px;}
+
+    /* Pagination */
+    .pagination{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;border-top:1px solid var(--border);background:var(--surface);}
+    .page-info{font-family:var(--font-mono);font-size:11px;color:var(--text3);}
+    .page-btns{display:flex;gap:5px;}
+    .page-btn{padding:5px 12px;border:1px solid var(--border2);border-radius:8px;color:var(--text2);font-size:12px;transition:var(--transition);}
+    .page-btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent);}
+    .page-btn:disabled{opacity:.3;cursor:not-allowed;}
+    .page-btn.active{background:var(--accent);color:#0a0c10;border-color:var(--accent);font-weight:700;}
+
+    /* Toast */
+    .toast{position:fixed;bottom:24px;right:24px;background:var(--surface);border:1px solid var(--accent);color:var(--accent);padding:12px 20px;border-radius:var(--radius);font-family:var(--font-mono);font-size:12px;z-index:999;transform:translateY(80px);opacity:0;transition:all .3s cubic-bezier(.34,1.56,.64,1);}
+    .toast.show{transform:translateY(0);opacity:1;}
+
+    /* Loading */
+    .loading-overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);z-index:100;gap:20px;transition:opacity .4s;}
+    .loading-overlay.hidden{opacity:0;pointer-events:none;}
+    .spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;}
+    @keyframes spin{to{transform:rotate(360deg);}}
+    .loading-text{font-family:var(--font-mono);font-size:12px;color:var(--text3);letter-spacing:1px;}
+  </style>
+</head>
+<body>
+
+<div id="loading" class="loading-overlay">
+  <div class="spinner"></div>
+  <div class="loading-text">Loading dashboard...</div>
+</div>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">ResumeVault</div>
+      <div class="logo-sub">Commission Sales · India</div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>Cities Scraped</span>
+        <span id="prog-text">0 / 42</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-label">
+        <span class="tier-dot t1-dot"></span>Overview
+      </div>
+      <button class="city-btn t1 active" data-city="__overview__" onclick="showOverview()">
+        <div class="city-info">All Cities</div>
+        <span class="city-badge" id="badge-total">—</span>
+      </button>
+
+      <div class="nav-label" style="margin-top:6px">
+        <span class="tier-dot t1-dot"></span>Tier 1 — Metro
+      </div>
+      <div id="nav-tier1"></div>
+
+      <div class="nav-label" style="margin-top:6px">
+        <span class="tier-dot t2-dot"></span>Tier 2 — Cities
+      </div>
+      <div id="nav-tier2"></div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="btn-primary" onclick="downloadAll()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download All Excel
+      </button>
+      <button class="btn-secondary" onclick="reloadData()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        Refresh Data
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="topbar-title">All Cities <span>Overview</span></div>
+      <span id="tier-badge" style="display:none"></span>
+
+      <div class="search-box">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="search-input" placeholder="Search name, skill, company…" oninput="handleSearch()"/>
+      </div>
+
+      <select class="filter-select" id="industry-filter" onchange="handleFilter()">
+        <option value="">All Industries</option>
+        <option>SaaS/IT</option><option>Real Estate</option><option>Insurance</option>
+        <option>FMCG</option><option>Manufacturing</option><option>Pharma</option>
+        <option>Consulting</option><option>Financial</option><option>Telecom</option>
+        <option>EdTech</option><option>Automotive</option><option>Logistics</option>
+      </select>
+
+      <select class="filter-select" id="exp-filter" onchange="handleFilter()">
+        <option value="">All Experience</option>
+        <option value="2-5">2–5 years</option>
+        <option value="5-10">5–10 years</option>
+        <option value="10-15">10–15 years</option>
+      </select>
+
+      <select class="filter-select" id="conf-filter" onchange="handleFilter()">
+        <option value="">All Confidence</option>
+        <option value="HIGH">High Confidence</option>
+        <option value="MEDIUM">Medium</option>
+      </select>
+
+      <button class="btn-download-city" id="dl-city-btn" onclick="downloadCurrentCity()" style="display:none">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download City
+      </button>
+    </div>
+
+    <div class="stats-strip">
+      <div class="stat-card"><div class="stat-value" id="stat-total">—</div><div class="stat-label">Records</div></div>
+      <div class="stat-card"><div class="stat-value" id="stat-cities">—</div><div class="stat-label">Cities Done</div></div>
+      <div class="stat-card"><div class="stat-value" id="stat-high">—</div><div class="stat-label">High Confidence</div></div>
+      <div class="stat-card"><div class="stat-value" id="stat-avg">—</div><div class="stat-label">Avg Experience</div></div>
+    </div>
+
+    <div class="content-area" id="content-area"></div>
+
+    <div class="pagination" id="pagination" style="display:none">
+      <div class="page-info" id="page-info"></div>
+      <div class="page-btns" id="page-btns"></div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const state = {
+  currentCity:'__overview__', allCityData:{}, summaryData:[],
+  allCitiesInfo:[], filteredRecords:[], currentPage:1, pageSize:50,
+  search:'', industry:'', expRange:'', confidence:'',
+};
+
+async function init() {
+  try {
+    const [citiesRes, summaryRes, progressRes] = await Promise.all([
+      fetch('/api/cities'), fetch('/api/summary'), fetch('/api/progress')
+    ]);
+    const citiesData   = await citiesRes.json();
+    const summaryData  = await summaryRes.json();
+    const progressData = await progressRes.json();
+
+    state.allCitiesInfo = citiesData.cities;
+    state.summaryData   = summaryData.summary;
+
+    buildSidebar();
+    updateStats(progressData);
+    showOverview();
+    document.getElementById('loading').classList.add('hidden');
+  } catch(e) {
+    document.getElementById('loading').innerHTML =
+      '<div style="color:#ff6b6b;font-family:monospace;text-align:center;padding:40px">' +
+      '❌ Server not reachable.<br><br>' +
+      '<small>Run: <code>python webapp/server.py</code></small></div>';
+  }
+}
+
+function updateStats(prog) {
+  document.getElementById('stat-cities').textContent = prog.scraped_cities + '/' + prog.total_cities;
+  document.getElementById('stat-total').textContent  = prog.total_records.toLocaleString();
+  document.getElementById('badge-total').textContent = prog.total_records;
+  document.getElementById('prog-text').textContent   = prog.scraped_cities + ' / ' + prog.total_cities;
+  document.getElementById('prog-fill').style.width   = prog.percent + '%';
+
+  // High confidence count
+  let highConf = 0, totalExp = 0, expCount = 0;
+  state.summaryData.forEach(c => {
+    highConf  += c.high_conf || 0;
+    totalExp  += c.avg_exp * c.total;
+    expCount  += c.total;
+  });
+  document.getElementById('stat-high').textContent = highConf;
+  document.getElementById('stat-avg').textContent  =
+    expCount ? (totalExp/expCount).toFixed(1)+' yrs' : '—';
+}
+
+function buildSidebar() {
+  const tier1 = state.allCitiesInfo.filter(c => c.tier === 'Tier 1');
+  const tier2 = state.allCitiesInfo.filter(c => c.tier === 'Tier 2');
+
+  document.getElementById('nav-tier1').innerHTML = tier1.map(c => cityBtn(c)).join('');
+  document.getElementById('nav-tier2').innerHTML = tier2.map(c => cityBtn(c)).join('');
+}
+
+function cityBtn(c) {
+  const tierClass = c.tier === 'Tier 1' ? 't1' : 't2';
+  const onclick   = c.scraped ? `loadCity('${c.name}')` : '';
+  const pending   = c.scraped ? '' : ' pending';
+  const countHtml = c.scraped
+    ? `<span class="city-badge" id="badge-${c.name}">${c.count}</span>`
+    : `<span class="pending-tag">PENDING</span>`;
+  return `<button class="city-btn ${tierClass}${pending}" data-city="${c.name}" onclick="${onclick}">
+    <div class="city-info">${c.name}</div>${countHtml}
+  </button>`;
+}
+
+function showOverview() {
+  setActiveNav('__overview__');
+  state.currentCity = '__overview__';
+  document.getElementById('topbar-title').innerHTML = 'All Cities <span>Overview</span>';
+  document.getElementById('tier-badge').style.display = 'none';
+  document.getElementById('dl-city-btn').style.display = 'none';
+  document.getElementById('pagination').style.display  = 'none';
+
+  const tier1 = state.allCitiesInfo.filter(c => c.tier === 'Tier 1');
+  const tier2 = state.allCitiesInfo.filter(c => c.tier === 'Tier 2');
+
+  document.getElementById('content-area').innerHTML = `
+    <div class="overview-grid">
+      <div class="tier-section-title"><span style="color:var(--t1color)">● Tier 1</span> Metro Cities</div>
+      ${tier1.map(cityCard).join('')}
+      <div class="tier-section-title" style="margin-top:8px"><span style="color:var(--t2color)">● Tier 2</span> Growing Cities</div>
+      ${tier2.map(cityCard).join('')}
+    </div>`;
+}
+
+function cityCard(c) {
+  const tierClass = c.tier === 'Tier 1' ? 't1-card' : 't2-card';
+  const sum = state.summaryData.find(s => s.city === c.name);
+  if (!c.scraped) return `
+    <div class="city-card ${tierClass} pending-card">
+      <div class="card-tier">${c.tier}</div>
+      <div class="card-city">${c.name}</div>
+      <div class="card-pending-label">— Pending —</div>
+      <div class="card-label">Not scraped yet</div>
+    </div>`;
+  return `
+    <div class="city-card ${tierClass}" onclick="loadCity('${c.name}')">
+      <div class="card-tier">${c.tier}</div>
+      <div class="card-city">${c.name}</div>
+      <div class="card-count">${c.count}</div>
+      <div class="card-label">real records</div>
+      <div class="card-meta">
+        <span>⏱ ${sum ? sum.avg_exp : '—'} yrs avg</span>
+        <span>✅ ${sum ? sum.high_conf : 0} high</span>
+      </div>
+    </div>`;
+}
+
+async function loadCity(city) {
+  setActiveNav(city);
+  state.currentCity = city;
+  state.currentPage = 1;
+
+  const cityInfo = state.allCitiesInfo.find(c => c.name === city) || {};
+  const tierClass = cityInfo.tier === 'Tier 1' ? 't1' : 't2';
+  document.getElementById('topbar-title').innerHTML = `${city} <span>Candidates</span>`;
+
+  const badge = document.getElementById('tier-badge');
+  badge.className = `tier-badge ${tierClass}`;
+  badge.textContent = cityInfo.tier || '';
+  badge.style.display = 'inline-block';
+  document.getElementById('dl-city-btn').style.display = 'flex';
+  document.getElementById('content-area').innerHTML =
+    '<div class="empty-state"><div class="spinner"></div></div>';
+
+  if (!state.allCityData[city]) {
+    try {
+      const res  = await fetch(`/api/city/${encodeURIComponent(city)}`);
+      const data = await res.json();
+      state.allCityData[city] = data.records;
+    } catch(e) { showToast('Failed to load data'); return; }
+  }
+  applyFiltersAndRender();
+}
+
+function handleSearch() { state.search = document.getElementById('search-input').value.toLowerCase(); state.currentPage=1; applyFiltersAndRender(); }
+function handleFilter() {
+  state.industry   = document.getElementById('industry-filter').value;
+  state.expRange   = document.getElementById('exp-filter').value;
+  state.confidence = document.getElementById('conf-filter').value;
+  state.currentPage = 1;
+  applyFiltersAndRender();
+}
+
+function applyFiltersAndRender() {
+  if (state.currentCity === '__overview__') return;
+  let records = [...(state.allCityData[state.currentCity] || [])];
+  if (state.search)     records = records.filter(r => JSON.stringify(r).toLowerCase().includes(state.search));
+  if (state.industry)   records = records.filter(r => String(r['Worked in Which Industry Type']||'').toLowerCase().includes(state.industry.toLowerCase()));
+  if (state.confidence) records = records.filter(r => r['Data Confidence'] === state.confidence);
+  if (state.expRange) {
+    const [mn,mx] = state.expRange.split('-').map(Number);
+    records = records.filter(r => { const y=parseInt(r['Years of Experience'])||0; return y>=mn&&y<=mx; });
+  }
+  state.filteredRecords = records;
+  document.getElementById('stat-total').textContent = records.length.toLocaleString();
+  renderTable(); renderPagination();
+}
+
+function renderTable() {
+  const area = document.getElementById('content-area');
+  const records = state.filteredRecords;
+  const start = (state.currentPage-1)*state.pageSize;
+  const page  = records.slice(start, start+state.pageSize);
+
+  if (!records.length) {
+    area.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">🔍</div>
+      <div class="empty-title">No records found</div>
+      <div class="empty-sub">This city may not have been scraped yet, or no results matched your filters.</div>
+      <div class="empty-cmd">python main.py --cities ${state.currentCity}</div>
+    </div>`;
+    document.getElementById('pagination').style.display='none';
+    return;
+  }
+
+  const thead = `<thead><tr>
+    <th>Name</th><th>Email</th><th>Phone</th><th>Exp</th>
+    <th>Industry</th><th>Skills</th><th>Education</th>
+    <th>Companies</th><th>LinkedIn</th><th>Confidence</th><th>Source</th>
+  </tr></thead>`;
+
+  const tbody = `<tbody>${page.map(r => `<tr>
+    <td class="name-cell">${esc(r.Name)||'<span style="color:var(--text3)">—</span>'}</td>
+    <td class="email-cell">${esc(r.Email)||'—'}</td>
+    <td class="phone-cell">${esc(r.Phone)||'—'}</td>
+    <td>${r['Years of Experience']?`<span class="exp-badge">${r['Years of Experience']}y</span>`:'—'}</td>
+    <td>${r['Worked in Which Industry Type']?`<span class="industry-tag">${esc(String(r['Worked in Which Industry Type']).split(',')[0].trim())}</span>`:'—'}</td>
+    <td>${renderSkills(r.Skills)}</td>
+    <td style="color:var(--text2);white-space:nowrap">${esc(r.Education)||'—'}</td>
+    <td style="color:var(--text2)">${esc(r.Companies)||'—'}</td>
+    <td>${r['LinkedIn Profile URL']&&String(r['LinkedIn Profile URL']).startsWith('http')?`<a href="${esc(r['LinkedIn Profile URL'])}" target="_blank" class="linkedin-link">View</a>`:'—'}</td>
+    <td>${r['Data Confidence']?`<span class="conf-badge conf-${r['Data Confidence']}">${r['Data Confidence']}</span>`:'—'}</td>
+    <td><span class="source-chip">${esc(r['Source of Resume'])||'—'}</span></td>
+  </tr>`).join('')}</tbody>`;
+
+  area.innerHTML = `<table>${thead}${tbody}</table>`;
+}
+
+function renderSkills(skills) {
+  if (!skills) return '—';
+  const arr = String(skills).split(',');
+  return arr.slice(0,3).map(s=>`<span class="skill-tag">${esc(s.trim())}</span>`).join('')
+    + (arr.length>3?`<span class="skill-tag">+${arr.length-3}</span>`:'');
+}
+
+function renderPagination() {
+  const total = state.filteredRecords.length;
+  const pages = Math.ceil(total/state.pageSize);
+  const pg    = document.getElementById('pagination');
+  if (!total) { pg.style.display='none'; return; }
+  pg.style.display='flex';
+  const s = (state.currentPage-1)*state.pageSize+1;
+  const e = Math.min(state.currentPage*state.pageSize, total);
+  document.getElementById('page-info').textContent = `Showing ${s}–${e} of ${total.toLocaleString()}`;
+  const nums = [];
+  if (pages<=7) for(let i=1;i<=pages;i++) nums.push(i);
+  else {
+    nums.push(1);
+    if(state.currentPage>3) nums.push('...');
+    for(let i=Math.max(2,state.currentPage-1);i<=Math.min(pages-1,state.currentPage+1);i++) nums.push(i);
+    if(state.currentPage<pages-2) nums.push('...');
+    nums.push(pages);
+  }
+  document.getElementById('page-btns').innerHTML =
+    `<button class="page-btn" onclick="goPage(${state.currentPage-1})" ${state.currentPage===1?'disabled':''}>←</button>`+
+    nums.map(p=>p==='...'?`<span style="padding:5px 4px;color:var(--text3)">…</span>`:
+      `<button class="page-btn ${p===state.currentPage?'active':''}" onclick="goPage(${p})">${p}</button>`).join('')+
+    `<button class="page-btn" onclick="goPage(${state.currentPage+1})" ${state.currentPage===pages?'disabled':''}>→</button>`;
+}
+
+function goPage(p) {
+  const t = Math.ceil(state.filteredRecords.length/state.pageSize);
+  if(p<1||p>t) return;
+  state.currentPage=p; renderTable(); renderPagination();
+  document.getElementById('content-area').scrollTop=0;
+}
+
+function setActiveNav(city) {
+  document.querySelectorAll('.city-btn').forEach(b=>b.classList.toggle('active',b.dataset.city===city));
+}
+function downloadAll() { showToast('⬇ Downloading full Excel…'); window.location.href='/api/download/excel'; }
+function downloadCurrentCity() {
+  if(state.currentCity==='__overview__') return;
+  showToast(`⬇ Downloading ${state.currentCity}…`);
+  window.location.href=`/api/download/city/${encodeURIComponent(state.currentCity)}`;
+}
+async function reloadData() {
+  showToast('🔄 Reloading data…');
+  await fetch('/api/reload');
+  location.reload();
+}
+function showToast(msg) {
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+function esc(s) {
+  if(!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
